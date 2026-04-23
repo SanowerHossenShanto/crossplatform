@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniPay - Complete Mobile Financial Service</title>
+    <style>
+        :root {
+            --bKash-pink: #E2136E;
+            --bKash-pink-light: #FCE4EC;
+            --dark-grey: #4A4A4A;
+            --light-bg: #F4F5F7;
+            --white: #FFFFFF;
+            --border: #E0E0E0;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #F44336;
+            --info: #2196F3;
+            --text-dark: #212121;
+            --text-grey: #757575;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Inter', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-wrapper {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 430px;
+            max-width: 100%;
+            background: var(--light-bg);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            position: relative;
+            height: 900px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .page-indicator {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: var(--bKash-pink);
+            color: white;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bKash-pink);
+            color: white;
+            padding: 15px 20px 20px;
+            position: relative;
+            z-index: 9;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .header-top.with-back {
+            margin-bottom: 0;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .header-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .header-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        .header-btn-text {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .header-btn-text:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            width: 10px;
+            height: 10px;
+            background: #FFD600;
+            border-radius: 50%;
+            border: 2px solid var(--bKash-pink);
+        }
+
+        /* Balance Card */
+        .balance-card {
+            background: linear-gradient(135deg, #E2136E 0%, #FF4081 100%);
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+            margin-top: 10px;
+            box-shadow: 0 8px 25px rgba(226,19,110,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -30%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .balance-label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .quick-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .quick-action-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 10px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            flex: 1;
+            text-align: center;
+            transition: all 0.3s;
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .quick-action-btn:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-2px);
+        }
+
+        .quick-action-btn .icon {
+            font-size: 18px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: white;
+            border-radius: 20px 20px 0 0;
+            margin-top: -10px;
+            position: relative;
+            z-index: 8;
+            scroll-behavior: smooth;
+        }
+
+        .main-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .main-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .main-content::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 2px;
+        }
+
+        /* Menu Grid */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .menu-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 12px 5px;
+            border-radius: 12px;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .menu-item:hover {
+            background: var(--bKash-pink-light);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(226,19,110,0.1);
+        }
+
+        .menu-item:active {
+            transform: scale(0.95);
+        }
+
+        .menu-icon-circle {
+            width: 50px;
+            height: 50px;
+            background: var(--bKash-pink-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            color: var(--bKash-pink);
+            font-size: 22px;
+            transition: all 0.3s;
+        }
+
+        .menu-item:hover .menu-icon-circle {
+            transform: rotate(10deg);
+            box-shadow: 0 5px 15px rgba(226,19,110,0.2);
+        }
+
+        .menu-label {
+            font-size: 11px;
+            color: var(--text-dark);
+            line-height: 1.3;
+            font-weight: 500;
+        }
+
+        /* Section */
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-title h3 {
+            font-size: 16px;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .see-all {
+            color: var(--bKash-pink);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Offers */
+        .offers-slider {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 5px 0 15px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .offers-slider::-webkit-scrollbar {
+            height: 3px;
+        }
+
+        .offer-card {
+            min-width: 270px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 20px;
+            color: white;
+            scroll-snap-align: start;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .offer-card::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            width: 100px;
+            height: 100px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .offer-card:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .offer-card:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .offer-card:nth-child(4) {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .offer-card:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .offer-tag {
+            background: rgba(255,255,255,0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 11px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .offer-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .offer-desc {
+            font-size: 13px;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Transactions */
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            background: var(--light-bg);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .transaction-item:hover {
+            background: #f0f0f0;
+            border-color: #ddd;
+            transform: translateX(3px);
+        }
+
+        .transaction-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .icon-sent { background: #FFE0E0; color: #E2136E; }
+        .icon-received { background: #E0FFE0; color: #4CAF50; }
+        .icon-cashout { background: #FFF3E0; color: #FF9800; }
+        .icon-payment { background: #E0E8FF; color: #3F51B5; }
+        .icon-recharge { background: #F3E5F5; color: #9C27B0; }
+        .icon-addmoney { background: #E0F7FA; color: #00BCD4; }
+
+        .transaction-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .transaction-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .transaction-meta {
+            font-size: 11px;
+            color: var(--text-grey);
+            margin-top: 2px;
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .amount-debit { color: #E2136E; }
+        .amount-credit { color: #4CAF50; }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            background: white;
+            padding: 12px 20px 16px;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+            position: relative;
+            z-index: 10;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            color: var(--text-grey);
+            transition: all 0.3s;
+            font-size: 11px;
+            border: none;
+            background: none;
+            padding: 5px 8px;
+            position: relative;
+        }
+
+        .nav-item.active {
+            color: var(--bKash-pink);
+        }
+
+        .nav-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .nav-icon {
+            font-size: 22px;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.1);
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .form-input-group {
+            display: flex;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .form-input-group:focus-within {
+            border-color: var(--bKash-pink);
+            box-shadow: 0 0 0 3px rgba(226,19,110,0.1);
+        }
+
+        .form-input-prefix {
+            background: var(--light-bg);
+            padding: 14px 16px;
+            font-weight: 600;
+            border-right: 2px solid var(--border);
+            color: var(--text-dark);
+            white-space: nowrap;
+        }
+
+        .form-input {
+            flex: 1;
+            border: none;
+            padding: 14px 16px;
+            font-size: 15px;
+            outline: none;
+            background: transparent;
+        }
+
+        .form-textarea {
+            width: 100%;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 15px;
+            outline: none;
+            resize: vertical;
+            min-height: 60px;
+            transition: all 0.3s;
+        }
+
+        .form-textarea:focus {
+            border-color: var(--bKash-pink);
+            box-shadow: 0 0 0 3px rgba(226,19,110,0.1);
+        }
+
+        .chip-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .chip {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .chip:hover {
+            background: var(--bKash-pink-light);
+            border-color: var(--bKash-pink);
+            color: var(--bKash-pink);
+        }
+
+        .chip.selected {
+            background: var(--bKash-pink);
+            color: white;
+            border-color: var(--bKash-pink);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--bKash-pink);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #C8105E;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(226,19,110,0.3);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 2px solid var(--border);
+            color: var(--text-dark);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--bKash-pink);
+            color: var(--bKash-pink);
+        }
+
+        .btn-danger {
+            background: white;
+            border: 2px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #FFF0F0;
+        }
+
+        .btn-sm {
+            padding: 10px 20px;
+            font-size: 13px;
+            width: auto;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .card-divider {
+            border-top: 1px dashed var(--border);
+            margin: 12px 0;
+        }
+
+        /* List */
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .list-item:hover {
+            border-color: var(--bKash-pink);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            transform: translateX(3px);
+        }
+
+        .list-item-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .list-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .list-item-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .list-item-subtitle {
+            font-size: 12px;
+            color: var(--text-grey);
+            margin-top: 2px;
+        }
+
+        .list-item-arrow {
+            color: var(--text-grey);
+            font-size: 18px;
+        }
+
+        /* Profile */
+        .profile-header {
+            text-align: center;
+            padding: 24px;
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--bKash-pink-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-size: 36px;
+            color: var(--bKash-pink);
+            font-weight: 700;
+            position: relative;
+        }
+
+        .profile-badge {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--success);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 3px solid white;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .profile-phone {
+            color: var(--text-grey);
+            margin-top: 4px;
+        }
+
+        .profile-verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #E8F5E9;
+            color: #2E7D32;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        /* Notification Item */
+        .notification-item {
+            padding: 16px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            gap: 12px;
+            border-left: 4px solid transparent;
+        }
+
+        .notification-item:hover {
+            border-left-color: var(--bKash-pink);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .notification-item.unread {
+            background: #FCE4EC;
+            border-left-color: var(--bKash-pink);
+        }
+
+        /* Modals */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-sheet {
+            background: white;
+            width: 430px;
+            max-width: 95%;
+            border-radius: 20px;
+            padding: 30px 24px;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-sheet.bottom-sheet {
+            border-radius: 20px 20px 0 0;
+            align-self: flex-end;
+            width: 430px;
+            max-width: 100%;
+        }
+
+        .modal-handle {
+            width: 40px;
+            height: 4px;
+            background: #ddd;
+            border-radius: 2px;
+            margin: 0 auto 20px;
+        }
+
+        .modal-center {
+            text-align: center;
+            border-radius: 20px;
+            align-self: center;
+        }
+
+        .success-icon {
+            width: 70px;
+            height: 70px;
+            background: #E8F5E9;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+        }
+
+        .error-icon {
+            width: 70px;
+            height: 70px;
+            background: #FFEBEE;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+        }
+
+        /* PIN Input */
+        .pin-input-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .pin-input {
+            width: 50px;
+            height: 55px;
+            text-align: center;
+            font-size: 24px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s;
+            font-weight: 700;
+        }
+
+        .pin-input:focus {
+            border-color: var(--bKash-pink);
+            box-shadow: 0 0 0 4px rgba(226,19,110,0.1);
+        }
+
+        .pin-input.filled {
+            background: var(--bKash-pink-light);
+            border-color: var(--bKash-pink);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 9999;
+            animation: slideDown 0.3s ease, fadeOut 0.5s ease 2s forwards;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Animations */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateX(-50%) translateY(-100%); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .anim-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .anim-spin {
+            animation: spin 1s linear infinite;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 16px;
+            margin-bottom: 16px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 14px;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            width: 44px;
+            height: 24px;
+            background: #ddd;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: var(--bKash-pink);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            left: 22px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            color: var(--text-grey);
+            font-size: 15px;
+        }
+
+        @media (max-width: 480px) {
+            .app-container {
+                border-radius: 0;
+                height: 100vh;
+                max-height: 100vh;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div class="app-container" id="appContainer">
+        <!-- ==================== HOME SCREEN ==================== -->
+        <div class="screen active" id="screen-home">
+            <div class="status-bar">
+                <span id="currentTime">9:41</span>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <span>📶</span>
+                    <span>📶</span>
+                    <span>🔋 85%</span>
+                </div>
+            </div>
+
+            <div class="header">
+                <div class="header-top">
+                    <div class="logo-area">
+                        <div class="logo-icon">
+                            <span style="color:var(--bKash-pink);font-size:18px;">💰</span>
+                        </div>
+                        <span class="logo-text">UniPay</span>
+                    </div>
+                    <div class="header-actions">
+                        <button class="header-btn" onclick="navigateTo('scan')" title="Scan QR">
+                            📷
+                        </button>
+                        <button class="header-btn" onclick="navigateTo('notifications')" title="Notifications">
+                            🔔
+                            <span class="notification-badge" id="notifBadge"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="balance-card">
+                    <div class="balance-label">
+                        Current Balance
+                        <span style="cursor:pointer;" onclick="toggleBalance()">👁️</span>
+                    </div>
+                    <div class="balance-amount" id="balanceDisplay">৳ 2,580.00</div>
+                    <div class="quick-actions">
+                        <button class="quick-action-btn" onclick="navigateTo('addMoney')">
+                            <span class="icon">➕</span> Add Money
+                        </button>
+                        <button class="quick-action-btn" onclick="navigateTo('scan')">
+                            <span class="icon">📷</span> Scan QR
+                        </button>
+                        <button class="quick-action-btn" onclick="navigateTo('statement')">
+                            <span class="icon">📊</span> Statement
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="menu-grid">
+                    <div class="menu-item" onclick="navigateTo('sendMoney')">
+                        <div class="menu-icon-circle">💸</div>
+                        <div class="menu-label">Send Money</div>
+                    </div>
+                    <div class="menu-item" onclick="navigateTo('mobileRecharge')">
+                        <div class="menu-icon-circle">📱</div>
+                        <div class="menu-label">Mobile<br>Recharge</div>
+                    </div>
+                    <div class="menu-item" onclick="navigateTo('cashOut')">
+                        <div class="menu-icon-circle">🏧</div>
+                        <div class="menu-label">Cash Out</div>
+                    </div>
+                    <div class="menu-item" onclick="navigateTo('payBill')">
+                        <div class="menu-icon-circle">📄</div>
+                        <div class="menu-label">Pay Bill</div>
+                    </div>
+                    <div class="menu-item" onclick="navigateTo('education')">
+                        <div class="menu-icon-circle">🎓</div>
+                        <div class="menu-label">Education</div>
+                    </div>
+                    <div class="menu-item" onclick="navigateTo('movies')">
+                        <div class="menu-icon-circle">🎬</div>
+                        <div class="menu-label">Movies</div>
+                    </div>
+                    <div class="menu-item" onclick="navigateTo('more')">
+                        <div class="menu-icon-circle">⋯</div>
+                        <div class="menu-label">More</div>
+                    </div>
+                    <div class="menu-item" onclick="navigateTo('offers')">
+                        <div class="menu-icon-circle">🎁</div>
+                        <div class="menu-label">Offers</div>
+                    </div>
+                </div>
+
+                <div class="section-title">
+                    <h3>🔥 Special Offers</h3>
+                    <span class="see-all" onclick="navigateTo('offers')">See All →</span>
+                </div>
+
+                <div class="offers-slider">
+                    <div class="offer-card" onclick="showToast('🎉 New user offer! Get 50% cashback!')">
+                        <div class="offer-tag">🎉 New User</div>
+                        <div class="offer-title">50% Cashback</div>
+                        <div class="offer-desc">On your first mobile recharge</div>
+                    </div>
+                    <div class="offer-card" onclick="showToast('🏪 Shopping offer! 20% discount!')">
+                        <div class="offer-tag">🏪 Shopping</div>
+                        <div class="offer-title">20% Discount</div>
+                        <div class="offer-desc">At all partner stores</div>
+                    </div>
+                    <div class="offer-card" onclick="showToast('🎁 Bonus offer! Win prizes!')">
+                        <div class="offer-tag">🎁 Bonus</div>
+                        <div class="offer-title">Win Prizes</div>
+                        <div class="offer-desc">Send money and win up to ৳10,000</div>
+                    </div>
+                    <div class="offer-card" onclick="showToast('💳 Bill payment offer! Cashback!')">
+                        <div class="offer-tag">💳 Bill Pay</div>
+                        <div class="offer-title">Cashback</div>
+                        <div class="offer-desc">Pay bills and get 10% cashback</div>
+                    </div>
+                </div>
+
+                <div class="section-title">
+                    <h3>Recent Transactions</h3>
+                    <span class="see-all" onclick="navigateTo('statement')">See All →</span>
+                </div>
+
+                <div class="transaction-list">
+                    <div class="transaction-item" onclick="showTransactionDetail('Salary Received', '15000', 'credit')">
+                        <div class="transaction-icon icon-received">⬇️</div>
+                        <div class="transaction-info">
+                            <div class="transaction-name">Salary Received</div>
+                            <div class="transaction-meta">Mar 20, 2024 • 10:30 AM</div>
+                        </div>
+                        <div class="transaction-amount amount-credit">+ ৳15,000</div>
+                    </div>
+                    <div class="transaction-item" onclick="showTransactionDetail('Sent to Rahim', '500', 'debit')">
+                        <div class="transaction-icon icon-sent">⬆️</div>
+                        <div class="transaction-info">
+                            <div class="transaction-name">Sent to Rahim</div>
+                            <div class="transaction-meta">Mar 19, 2024 • 3:15 PM</div>
+                        </div>
+                        <div class="transaction-amount amount-debit">- ৳500</div>
+                    </div>
+                    <div class="transaction-item" onclick="showTransactionDetail('Cash Out', '2000', 'debit')">
+                        <div class="transaction-icon icon-cashout">🏧</div>
+                        <div class="transaction-info">
+                            <div class="transaction-name">Cash Out</div>
+                            <div class="transaction-meta">Mar 18, 2024 • 11:00 AM</div>
+                        </div>
+                        <div class="transaction-amount amount-debit">- ৳2,000</div>
+                    </div>
+                    <div class="transaction-item" onclick="showTransactionDetail('Mobile Recharge', '100', 'debit')">
+                        <div class="transaction-icon icon-recharge">📱</div>
+                        <div class="transaction-info">
+                            <div class="transaction-name">Mobile Recharge</div>
+                            <div class="transaction-meta">Mar 17, 2024 • 2:30 PM</div>
+                        </div>
+                        <div class="transaction-amount amount-debit">- ৳100</div>
+                    </div>
+                </div>
+
+                <div style="padding:20px 0;text-align:center;">
+                    <small style="color:var(--text-grey);">— End of recent transactions —</small>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <button class="nav-item active" id="navHome" onclick="switchMainTab('home')">
+                    <span class="nav-icon">🏠</span>
+                    <span>Home</span>
+                </button>
+                <button class="nav-item" id="navHistory" onclick="navigateTo('statement')">
+                    <span class="nav-icon">📋</span>
+                    <span>History</span>
+                </button>
+                <button class="nav-item" id="navSend" onclick="navigateTo('sendMoney')">
+                    <span class="nav-icon">💸</span>
+                    <span>Send</span>
+                </button>
+                <button class="nav-item" id="navProfile" onclick="navigateTo('profile')">
+                    <span class="nav-icon">👤</span>
+                    <span>Profile</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== LOGIN SCREEN ==================== -->
+        <div class="screen" id="screen-login">
+            <div class="status-bar">
+                <span id="currentTime2">9:41</span>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <span>📶</span>
+                    <span>📶</span>
+                    <span>🔋 85%</span>
+                </div>
+            </div>
+            <div style="flex:1;background:white;display:flex;flex-direction:column;justify-content:center;padding:30px 24px;">
+                <div style="text-align:center;margin-bottom:40px;">
+                    <div style="width:80px;height:80px;background:linear-gradient(135deg,#E2136E,#FF4081);border-radius:20px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;font-size:36px;color:white;">💰</div>
+                    <h2 style="font-size:26px;font-weight:700;color:var(--text-dark);">Welcome to UniPay</h2>
+                    <p style="color:var(--text-grey);margin-top:8px;">Enter your mobile number to continue</p>
+                </div>
+
+                <div class="form-input-group" style="margin-bottom:24px;">
+                    <div class="form-input-prefix">🇧🇩 +880</div>
+                    <input type="tel" class="form-input" placeholder="1XXXXXXXXX" id="loginPhone" maxlength="10">
+                </div>
+
+                <button class="btn btn-primary" onclick="handleLogin()">Next</button>
+
+                <div style="text-align:center;margin-top:auto;font-size:11px;color:var(--text-grey);padding-top:20px;">
+                    By continuing, you agree to our<br>
+                    <a href="#" style="color:var(--bKash-pink);text-decoration:none;font-weight:600;">Terms of Service</a> & 
+                    <a href="#" style="color:var(--bKash-pink);text-decoration:none;font-weight:600;">Privacy Policy</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== OTP SCREEN ==================== -->
+        <div class="screen" id="screen-otp">
+            <div class="status-bar">
+                <span>9:41</span>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <span>📶</span><span>📶</span><span>🔋 85%</span>
+                </div>
+            </div>
+            <div class="header" style="padding-bottom:15px;">
+                <div class="header-top with-back">
+                    <button class="header-btn" onclick="navigateTo('login')">←</button>
+                    <span style="font-size:18px;font-weight:600;">Verify OTP</span>
+                    <div style="width:38px;"></div>
+                </div>
+            </div>
+            <div style="flex:1;background:white;padding:30px 24px;">
+                <h2 style="font-size:24px;font-weight:700;color:var(--text-dark);">Enter OTP</h2>
+                <p style="color:var(--text-grey);margin-top:8px;">Enter the 6-digit code sent to <strong id="otpPhone">+8801XXXXXXXXX</strong></p>
+
+                <div class="pin-input-group" style="margin-top:30px;">
+                    <input type="password" class="pin-input" maxlength="1" oninput="handleOTPInput(this)">
+                    <input type="password" class="pin-input" maxlength="1" oninput="handleOTPInput(this)">
+                    <input type="password" class="pin-input" maxlength="1" oninput="handleOTPInput(this)">
+                    <input type="password" class="pin-input" maxlength="1" oninput="handleOTPInput(this)">
+                    <input type="password" class="pin-input" maxlength="1" oninput="handleOTPInput(this)">
+                    <input type="password" class="pin-input" maxlength="1" oninput="handleOTPInput(this)">
+                </div>
+
+                <div style="text-align:center;margin:20px 0;">
+                    <span style="color:var(--text-grey);" id="otpTimer">Resend code in 60s</span>
+                    <button id="otpResend" style="display:none;color:var(--bKash-pink);font-weight:600;background:none;border:none;cursor:pointer;font-size:14px;" onclick="resendOTP()">Resend OTP</button>
+                </div>
+
+                <button class="btn btn-primary" onclick="verifyOTP()">Verify</button>
+            </div>
+        </div>
+
+        <!-- ==================== PIN SETUP SCREEN ==================== -->
+        <div class="screen" id="screen-pinSetup">
+            <div class="status-bar">
+                <span>9:41</span>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <span>📶</span><span>📶</span><span>🔋 85%</span>
+                </div>
+            </div>
+            <div class="header" style="padding-bottom:15px;">
+                <div class="header-top with-back">
+                    <button class="header-btn" onclick="navigateTo('otp')">←</button>
+                    <span style="font-size:18px;font-weight:600;">Set Your PIN</span>
+                    <div style="width:38px;"></div>
+                </div>
+            </div>
+            <div style="flex:1;background:white;padding:30px 24px;">
+                <h2 style="font-size:24px;font-weight:700;color:var(--text-dark);" id="pinSetupTitle">Create a 5-digit PIN</h2>
+                <p style="color:var(--text-grey);margin-top:8px;" id="pinSetupSubtitle">Create a 5-digit PIN for secure transactions</p>
+
+                <div class="pin-input-group" style="margin-top:30px;" id="pinSetupGroup">
+                    <input type="password" class="pin-input setup-pin" maxlength="1" oninput="handleSetupPinInput(this)">
+                    <input type="password" class="pin-input setup-pin" maxlength="1" oninput="handleSetupPinInput(this)">
+                    <input type="password" class="pin-input setup-pin" maxlength="1" oninput="handleSetupPinInput(this)">
+                    <input type="password" class="pin-input setup-pin" maxlength="1" oninput="handleSetupPinInput(this)">
+                    <input type="password" class="pin-input setup-pin" maxlength="1" oninput="handleSetupPinInput(this)">
+                </div>
+
+                <div style="background:#FFF3E0;padding:16px;border-radius:12px;border:1px solid #FFE0B2;margin-top:20px;">
+                    <div style="display:flex;gap:10px;align-items:flex-start;">
+                        <span style="font-size:20px;">🔒</span>
+                        <p style="font-size:12px;color:#E65100;">Never share your PIN with anyone. UniPay will never ask for your PIN.</p>
+                    </div>
+                </div>
+
+                <div style="text-align:center;margin-top:30px;">
+                    <button id="pinTryAgain" style="display:none;color:var(--bKash-pink);font-weight:600;background:none;border:none;cursor:pointer;" onclick="resetPinSetup()">Try Again</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SEND MONEY SCREEN ==================== -->
+        <div class="screen" id="screen-sendMoney">
+            <div class="status-bar">
+                <span>9:41</span>
+                <div style="display:flex;gap:8px;align-items:center;">📶 📶 🔋 85%</div>
+            </div>
+            <div class="header" style="padding-bottom:15px;">
+                <div class="header-top with-back">
+                    <button class="header-btn" onclick="navigateTo('home')">←</button>
+                    <span style="font-size:18px;font-weight:600;">Send Money</span>
+                    <div style="display:flex;gap:8px;">
+                        <button class="header-btn" onclick="showToast('👥 Contacts')">👥</button>
+                        <button class="header-btn" onclick="navigateTo('scan')">📷</button>
+                    </div>
+                </div>
+            </div>
+            <div class="main-content">
+                <div class="form-group">
+                    <label class="form-label">Receiver Mobile Number</label>
+                    <div class="form-input-group">
+                        <div class="form-input-prefix">+880</div>
+                        <input type="tel" class="form-input" placeholder="1XXXXXXXXX" id="sendNumber" maxlength="10">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Amount</label>
+                    <div class="form-input-group">
+                        <div class="form-input-prefix">৳</div>
+                        <input type="number" class="form-input" placeholder="Enter amount" id="sendAmount" oninput="updateSendPreview()">
+                    </div>
+                    <div class="chip-group">
+                        <span class="chip" onclick="setAmount(50)">৳50</span>
+                        <span class="chip" onclick="setAmount(100)">৳100</span>
+                        <span class="chip" onclick="setAmount(500)">৳500</span>
+                        <span class="chip" onclick="setAmount(1000)">৳1000</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Reference (Optional)</label>
+                    <textarea class="form-textarea" placeholder="Add a note..." id="sendReference"></textarea>
+                </div>
+
+                <div class="card" id="sendPreview" style="display:none;">
+                    <div class="card-row">
+                        <span style="color:var(--text-grey);">Amount</span>
+                        <span id="previewAmount">৳0.00</span>
+                    </div>
+                    <div class="card-row">
+                        <span style="color:var(--text-grey);">Charge</span>
+                        <span>৳0.00</span>
+                    </div>
+                    <div class="card-divider"></div>
+                    <div class="card-row">
+                        <strong>Total</strong>
+                        <strong style="color:var(--bKash-pink);" id="previewTotal">৳0.00</strong>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="initiateSendMoney()" style="margin-top:16px;">Send Money</button>
+            </div>
+        </div>
+
+        <!-- ==================== PROFILE SCREEN ==================== -->
+        <div class="screen" id="screen-profile">
+            <div class="status-bar">
+                <span>9:41</span>
+                <div style="display:flex;gap:8px;align-items:center;">📶 📶 🔋 85%</div>
+            </div>
+            <div class="header" style="padding-bottom:15px;">
+                <div class="header-top with-back">
+                    <button class="header-btn" onclick="navigateTo('home')">←</button>
+                    <span style="font-size:18px;font-weight:600;">My Profile</span>
+                    <button class="header-btn">✏️</button>
+                </div>
+            </div>
+            <div class="main-content">
+                <div class="profile-header">
+                    <div class="profile-avatar">
+                        U
+                        <span class="profile-badge">✓</span>
+                    </div>
+                    <div class="profile-name">User Name</div>
+                    <div class="profile-phone">+880 1XXXXXXXXX</div>
+                    <div class="profile-verified">✓ Verified Account</div>
+                </div>
+
+                <div class="section-title"><h3>Personal Information</h3></div>
+                <div class="list-item" onclick="showToast('Edit name')">
+                    <div class="list-item-icon" style="background:#FCE4EC;color:var(--bKash-pink);">👤</div>
+                    <div class="list-item-info">
+                        <div class="list-item-title">Full Name</div>
+                        <div class="list-item-subtitle">John Doe</div>
+                    </div>
+                    <span class="list-item-arrow">›</span>
+                </div>
+                <div class="list-item" onclick="showToast('Edit email')">
+                    <div class="list-item-icon" style="background:#E3F2FD;color:#1976D2;">📧</div>
+                    <div class="list-item-info">
+                        <div class="list-item-title">Email Address</div>
+                        <div class="list-item-subtitle">john.doe@email.com</div>
+                    </div>
+                    <span class="list-item-arrow">›</span>
+                </div>
+                <div class="list-item" onclick="showToast('Edit address')">
+                    <div class="list-item-icon" style="background:#E8F5E9;color:#388E3C;">📍</div>
+                    <div class="list-item-info">
+                        <div class="list-item-title">Address</div>
+                        <div class="list-item-subtitle">Dhaka, Bangladesh</div>
+                    </div>
+                    <span class="list-item-arrow">›</span>
+                </div>
+
+                <div class="section-title" style="margin-top:20px;"><h3>Account Settings</h3></div>
+                <div class="list-item" onclick="showToast('Change PIN')">
+                    <div class="list-item-icon" style="background:#FFF3E0;color:#E65100;">🔒</div>
+                    <div class="list-item-info">
+                        <div class="list-item-title">Change PIN</div>
+                        <div class="list-item-subtitle">Update your transaction PIN</div>
+                    </div>
+                    <span class="list-item-arrow">›</span>
+                </div>
+                <div class="list-item">
+                    <div class="list-item-icon" style="background:#F3E5F5;color:#7B1FA2;">🌐</div>
+                    <div class="list-item-info">
+                        <div class="list-item-title">Language</div>
+                        <div class="list-item-subtitle">English</div>
+                    </div>
+                    <span class="list-item-arrow">›</span>
+                </div>
+                <div class="list-item">
+                    <div class="list-item-icon" style="background:#E0F7FA;color:#00838F;">🔔</div>
+                    <div class="list-item-info">
+                        <div class="list-item-title">Notification Settings</div>
+                        <div class="list-item-subtitle">Manage your notifications</div>
+                    </div>
+                    <span class="list-item-arrow">›</span>
+                </div>
+                <div class="list-item">
+                    <div class="list-item-icon" style="background:#FFEBEE;color:#C62828;">🔐</div>
+                    <div class="list-item-info">
+                        <div class="list-item-title">Biometric Login</div>
+                        <div class="list-item-subtitle">Use fingerprint to login</div>
+                    </div>
+                    <div class="toggle-switch active" onclick="this.classList.toggle('active')"></div>
+                </div>
+
+                <button class="btn btn-danger" onclick="showLogoutConfirm()" style="margin:24px 0;">Logout</button>
+            </div>
+        </div>
+
+        <!-- ==================== NOTIFICATIONS SCREEN ==================== -->
+        <div class="screen" id="screen-notifications">
+            <div class="status-bar">
+                <span>9:41</span>
+                <div style="display:flex;gap:8px;align-items:center;">📶 📶 🔋 85%</div>
+            </div>
+            <div class="header" style="padding-bottom:15px;">
+                <div class="header-top with-back">
+                    <button class="header-btn" onclick="navigateTo('home')">←</button>
+                    <span style="font-size:18px;font-weight:600;">Notifications</span>
+                    <button class="header-btn-text" onclick="markAllRead()">Mark all read</button>
+                </div>
+            </div>
+            <div class="main-content">
+                <div class="notification-item unread" onclick="markRead(this)">
+                    <div>🔽</div>
+                    <div style="flex:1;">
+                        <strong>Money Received</strong>
+                        <p style="font-size:12px;color:var(--text-grey);margin-top:4px;">You have received ৳500 from John Doe</p>
+                        <small style="color:var(--text-grey);">Just now</small>
+                    </div>
+                </div>
+                <div class="notification-item" onclick="markRead(this)">
+                    <div>🏧</div>
+                    <div style="flex:1;">
+                        <strong>Cash Out Successful</strong>
+                        <p style="font-size:12px;color:var(--text-grey);margin-top:4px;">৳2,000 cashed out successfully</p>
+                        <small style="color:var(--text-grey);">2 hours ago</small>
+                    </div>
+                </div>
+                <div class="notification-item unread" onclick="markRead(this)">
+                    <div>🎁</div>
+                    <div style="flex:1;">
+                        <strong>Special Offer!</strong>
+                        <p style="font-size:12px;color:var(--text-grey);margin-top:4px;">Get 20% cashback on mobile recharge</p>
+                        <small style="color:var(--text-grey);">Yesterday</small>
+                    </div>
+                </div>
+                <div class="notification-item" onclick="markRead(this)">
+                    <div>🔐</div>
+                    <div style="flex:1;">
+                        <strong>Security Alert</strong>
+                        <p style="font-size:12px;color:var(--text-grey);margin-top:4px;">Your PIN was changed successfully</p>
+                        <small style="color:var(--text-grey);">2 days ago</small>
+                    </div>
+                </div>
+                <div class="notification-item" onclick="markRead(this)">
+                    <div>📄</div>
+                    <div style="flex:1;">
+                        <strong>Bill Payment</strong>
+                        <p style="font-size:12px;color:var(--text-grey);margin-top:4px;">Electricity bill of ৳1,500 paid</p>
+                        <small style="color:var(--text-grey);">3 days ago</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== MORE SCREEN ==================== -->
+        <div class="screen" id="screen-more">
+            <div class="status-bar">
+                <span>9:41</span>
+                <div style="display:flex;gap:8px;align-items:center;">📶 📶 🔋 85%</div>
+            </div>
+            <div class="header" style="padding-bottom:15px;">
+                <div class="header-top with-back">
+                    <button class="header-btn" onclick="navigateTo('home')">←</button>
+                    <span style="font-size:18px;font-weight:600;">More Services</span>
+                    <div style="width:38px;"></div>
+                </div>
+            </div>
+            <div class="main-content">
+                <div class="menu-grid">
+                    <div class="menu-item" onclick="showToast('🏦 Bank to Wallet')">
+                        <div class="menu-icon-circle">🏦</div>
+                        <div class="menu-label">Bank to Wallet</div>
+                    </div>
+                    <div class="menu-item" onclick="showToast('💳 Card Payment')">
+                        <div class="menu-icon-circle">💳</div>
+                        <div class="menu-label">Card Payment</div>
+                    </div>
+                    <div class="menu-item" onclick="showToast('🎟️ Tickets')">
+                        <div class="menu-icon-circle">🎟️</div>
+                        <div class="menu-label">Tickets</div>
+                    </div>
+                    <div class="menu-item" onclick="showToast('🏥 Insurance')">
+                        <div class="menu-icon-circle">🏥</div>
+                        <div class="menu-label">Insurance</div>
+                    </div>
+                    <div class="menu-item" onclick="showToast('📊 Investments')">
+                        <div class="menu-icon-circle">📊</div>
+                        <div class="menu-label">Investments</div>
+                    </div>
+                    <div class="menu-item" onclick="showToast('🎮 Gaming')">
+                        <div class="menu-icon-circle">🎮</div>
+                        <div class="menu-label">Gaming</div>
+                    </div>
+                    <div class="menu-item" onclick="showToast('🛍️ Shopping')">
+                        <div class="menu-icon-circle">🛍️</div>
+                        <div class="menu-label">Shopping</div>
+                    </div>
+                    <div class="menu-item" onclick="showToast('🍔 Food')">
+                        <div class="menu-icon-circle">🍔</div>
+                        <div class="menu-label">Food</div>
+                    </div>
+                </div>
+
+                <div class="section-title" style="margin-top:20px;"><h3>Settings</h3></div>
+                <div class="list-item" onclick="showToast('Limits')">
+                    <div class="list-item-icon" style="background:#FCE4EC;color:var(--bKash-pink);">📊</div>
+                    <div class="list-item-info">
+                        <div class="list-item-title">Transaction Limits</div>
+                        <div class="list-item-subtitle">View your daily limits</div>
+                    </div>
+                    <span class="list-item-arrow">›</span>
+                </div>
+                <div class="list-item" onclick="showToast('Help')">
+                    <div class="list-item-icon" style="background:#E3F2FD;color:#1976D2;">❓</div>
+                    <div class="list-item-info">
+                        <div class="list-item-title">Help Center</div>
+                        <div class="list-item-subtitle">Get support</div>
+                    </div>
+                    <span class="list-item-arrow">›</span>
+                </div>
+                <div class="list-item" onclick="showToast('About')">
+                    <div class="list-item-icon" style="background:#E8F5E9;color:#388E3C;">ℹ️</div>
+                    <div class="list-item-info">
+                        <div class="list-item-title">About UniPay</div>
+                        <div class="list-item-subtitle">Version 1.0.0</div>
+                    </div>
+                    <span class="list-item-arrow">›</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<div class="modal-overlay" id="pinModal">
+    <div class="modal-sheet bottom-sheet">
+        <div class="modal-handle"></div>
+        <h3 style="text-align:center;margin-bottom:8px;">Enter PIN to Confirm</h3>
+        <p style="text-align:center;color:var(--text-grey);margin-bottom:20px;" id="pinModalInfo">Sending ৳500 to 017XXXXXXXX</p>
+        <div class="pin-input-group">
+            <input type="password" class="pin-input pin-modal" maxlength="1" oninput="this.value?this.nextElementSibling?.focus():this.previousElementSibling?.focus()">
+            <input type="password" class="pin-input pin-modal" maxlength="1" oninput="this.value?this.nextElementSibling?.focus():this.previousElementSibling?.focus()">
+            <input type="password" class="pin-input pin-modal" maxlength="1" oninput="this.value?this.nextElementSibling?.focus():this.previousElementSibling?.focus()">
+            <input type="password" class="pin-input pin-modal" maxlength="1" oninput="this.value?this.nextElementSibling?.focus():this.previousElementSibling?.focus()">
+            <input type="password" class="pin-input pin-modal" maxlength="1">
+        </div>
+        <button class="btn btn-primary" onclick="confirmTransaction()">Confirm Transaction</button>
+        <button class="btn btn-outline" onclick="closeModal('pinModal')" style="margin-top:8px;">Cancel</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="successModal">
+    <div class="modal-sheet modal-center">
+        <div class="success-icon">✅</div>
+        <h3 style="text-align:center;margin-bottom:8px;">Transaction Successful!</h3>
+        <p style="text-align:center;color:var(--text-grey);margin-bottom:20px;" id="successMsg">৳500 sent successfully</p>
+        <button class="btn btn-primary" onclick="closeModal('successModal');navigateTo('home');">Done</button>
+    </div>
+</div>
+
+<div class="modal-overlay" id="logoutModal">
+    <div class="modal-sheet modal-center">
+        <div style="font-size:48px;text-align:center;margin-bottom:16px;">👋</div>
+        <h3 style="text-align:center;margin-bottom:8px;">Logout</h3>
+        <p style="text-align:center;color:var(--text-grey);margin-bottom:20px;">Are you sure you want to logout?</p>
+        <div style="display:flex;gap:10px;">
+            <button class="btn btn-outline" onclick="closeModal('logoutModal')" style="flex:1;">Cancel</button>
+            <button class="btn btn-primary" onclick="logout()" style="flex:1;background:#F44336;">Logout</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="transactionDetailModal">
+    <div class="modal-sheet modal-center" style="max-width:350px;">
+        <h3 style="text-align:center;margin-bottom:16px;" id="detailTitle">Transaction Detail</h3>
+        <div class="card">
+            <div class="card-row"><span style="color:var(--text-grey);">Type</span><span id="detailType">Send Money</span></div>
+            <div class="card-row"><span style="color:var(--text-grey);">Amount</span><strong id="detailAmount" style="color:var(--bKash-pink);">৳500</strong></div>
+            <div class="card-row"><span style="color:var(--text-grey);">Date</span><span>Mar 19, 2024</span></div>
+            <div class="card-row"><span style="color:var(--text-grey);">Status</span><span style="color:var(--success);">✓ Successful</span></div>
+        </div>
+        <button class="btn btn-outline" onclick="closeModal('transactionDetailModal')" style="margin-top:12px;">Close</button>
+    </div>
+</div>
+
+<script>
+    // ============ APP STATE ============
+    let currentScreen = 'home';
+    let balance = 2580.00;
+    let isBalanceHidden = false;
+    let otpTimerInterval = null;
+    let otpSeconds = 60;
+    let pinSetupStage = 1;
+    let firstPin = '';
+    let currentSendingAmount = 0;
+    let currentSendingNumber = '';
+
+    // ============ NAVIGATION ============
+    function navigateTo(screenName) {
+        const screens = document.querySelectorAll('.screen');
+        screens.forEach(s => s.classList.remove('active'));
+        
+        const screenMap = {
+            'home': 'screen-home',
+            'login': 'screen-login',
+            'otp': 'screen-otp',
+            'pinSetup': 'screen-pinSetup',
+            'sendMoney': 'screen-sendMoney',
+            'profile': 'screen-profile',
+            'notifications': 'screen-notifications',
+            'more': 'screen-more',
+            'statement': 'screen-statement',
+            'mobileRecharge': 'screen-mobileRecharge',
+            'cashOut': 'screen-cashOut',
+            'payBill': 'screen-payBill',
+            'education': 'screen-education',
+            'movies': 'screen-movies',
+            'offers': 'screen-offers',
+            'addMoney': 'screen-addMoney',
+            'scan': 'screen-scan'
+        };
+
+        const targetScreen = screenMap[screenName];
+        if (targetScreen) {
+            const screenElement = document.getElementById(targetScreen);
+            if (screenElement) {
+                screenElement.classList.add('active');
+                currentScreen = screenName;
+            }
+        }
+
+        // Handle screens that show toast for now
+        const toastScreens = ['statement', 'mobileRecharge', 'cashOut', 'payBill', 'education', 'movies', 'offers', 'addMoney', 'scan'];
+        if (toastScreens.includes(screenName)) {
+            const messages = {
+                'statement': '📊 Transaction History - Full statement coming soon!',
+                'mobileRecharge': '📱 Mobile Recharge - Select operator to recharge',
+                'cashOut': '🏧 Cash Out - Find nearest agent point',
+                'payBill': '📄 Bill Payment - Select bill type',
+                'education': '🎓 Education Payment - Pay institution fees',
+                'movies': '🎬 Movies - Book tickets now',
+                'offers': '🎁 Special Offers - More offers coming soon!',
+                'addMoney': '➕ Add Money - Link your bank account',
+                'scan': '📷 QR Scanner - Feature coming soon!'
+            };
+            showToast(messages[screenName] || 'Feature coming soon! 🚀');
+            setTimeout(() => navigateTo('home'), 1500);
+        }
+
+        updateBottomNav(screenName);
+    }
+
+    function updateBottomNav(screen) {
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => item.classList.remove('active'));
+        
+        if (screen === 'home') document.getElementById('navHome')?.classList.add('active');
+        else if (screen === 'statement') document.getElementById('navHistory')?.classList.add('active');
+        else if (screen === 'sendMoney') document.getElementById('navSend')?.classList.add('active');
+        else if (screen === 'profile') document.getElementById('navProfile')?.classList.add('active');
+    }
+
+    function switchMainTab(tab) {
+        navigateTo(tab);
+    }
+
+    // ============ BALANCE ============
+    function toggleBalance() {
+        isBalanceHidden = !isBalanceHidden;
+        const display = document.getElementById('balanceDisplay');
+        if (isBalanceHidden) {
+            display.textContent = '৳ ****';
+        } else {
+            display.textContent = '৳ ' + balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+    }
+
+    function updateBalance(amount) {
+        balance += amount;
+        if (!isBalanceHidden) {
+            document.getElementById('balanceDisplay').textContent = '৳ ' + balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+    }
+
+    // ============ LOGIN ============
+    function handleLogin() {
+        const phone = document.getElementById('loginPhone').value;
+        if (phone.length < 10) {
+            showToast('❌ Please enter a valid 10-digit mobile number');
+            return;
+        }
+        document.getElementById('otpPhone').textContent = '+880' + phone;
+        navigateTo('otp');
+        startOTPTimer();
+        showToast('📱 OTP sent to +880' + phone);
+    }
+
+    // ============ OTP ============
+    function handleOTPInput(input) {
+        if (input.value.length === 1) {
+            input.classList.add('filled');
+            if (input.nextElementSibling) {
+                input.nextElementSibling.focus();
+            }
+        } else {
+            input.classList.remove('filled');
+        }
+    }
+
+    function startOTPTimer() {
+        otpSeconds = 60;
+        document.getElementById('otpTimer').style.display = 'inline';
+        document.getElementById('otpResend').style.display = 'none';
+        updateOTPTimer();
+        
+        if (otpTimerInterval) clearInterval(otpTimerInterval);
+        otpTimerInterval = setInterval(() => {
+            otpSeconds--;
+            updateOTPTimer();
+            if (otpSeconds <= 0) {
+                clearInterval(otpTimerInterval);
+                document.getElementById('otpTimer').style.display = 'none';
+                document.getElementById('otpResend').style.display = 'inline';
+            }
+        }, 1000);
+    }
+
+    function updateOTPTimer() {
+        document.getElementById('otpTimer').textContent = 'Resend code in ' + otpSeconds + 's';
+    }
+
+    function resendOTP() {
+        showToast('📱 New OTP sent!');
+        startOTPTimer();
+    }
+
+    function verifyOTP() {
+        const inputs = document.querySelectorAll('#screen-otp .pin-input');
+        let otp = '';
+        inputs.forEach(input => otp += input.value);
+        
+        if (otp.length < 6) {
+            showToast('❌ Please enter complete 6-digit OTP');
+            return;
+        }
+        
+        if (otp === '123456') {
+            showToast('✅ OTP Verified!');
+            if (otpTimerInterval) clearInterval(otpTimerInterval);
+            navigateTo('pinSetup');
+        } else {
+            showToast('❌ Invalid OTP. Please try again.');
+        }
+    }
+
+    // ============ PIN SETUP ============
+    function handleSetupPinInput(input) {
+        if (input.value.length === 1) {
+            input.classList.add('filled');
+            if (input.nextElementSibling) {
+                input.nextElementSibling.focus();
+            } else {
+                // All digits entered
+                setTimeout(() => {
+                    let pin = '';
+                    document.querySelectorAll('.setup-pin').forEach(inp => pin += inp.value);
+                    
+                    if (pinSetupStage === 1) {
+                        firstPin = pin;
+                        pinSetupStage = 2;
+                        document.getElementById('pinSetupTitle').textContent = 'Confirm Your PIN';
+                        document.getElementById('pinSetupSubtitle').textContent = 'Re-enter your 5-digit PIN';
+                        document.getElementById('pinTryAgain').style.display = 'inline';
+                        clearSetupPins();
+                    } else if (pinSetupStage === 2) {
+                        if (pin === firstPin) {
+                            showToast('✅ PIN setup successful! Welcome to UniPay');
+                            pinSetupStage = 1;
+                            firstPin = '';
+                            document.getElementById('pinTryAgain').style.display = 'none';
+                            setTimeout(() => navigateTo('home'), 500);
+                        } else {
+                            showToast('❌ PINs do not match. Please try again.');
+                            pinSetupStage = 1;
+                            firstPin = '';
+                            document.getElementById('pinSetupTitle').textContent = 'Create a 5-digit PIN';
+                            document.getElementById('pinSetupSubtitle').textContent = 'Create a 5-digit PIN for secure transactions';
+                            document.getElementById('pinTryAgain').style.display = 'none';
+                            clearSetupPins();
+                        }
+                    }
+                }, 200);
+            }
+        } else {
+            input.classList.remove('filled');
+        }
+    }
+
+    function clearSetupPins() {
+        document.querySelectorAll('.setup-pin').forEach(inp => {
+            inp.value = '';
+            inp.classList.remove('filled');
+        });
+        const firstSetupPin = document.querySelector('.setup-pin');
+        if (firstSetupPin) firstSetupPin.focus();
+    }
+
+    function resetPinSetup() {
+        pinSetupStage = 1;
+        firstPin = '';
+        document.getElementById('pinSetupTitle').textContent = 'Create a 5-digit PIN';
+        document.getElementById('pinSetupSubtitle').textContent = 'Create a 5-digit PIN for secure transactions';
+        document.getElementById('pinTryAgain').style.display = 'none';
+        clearSetupPins();
+    }
+
+    // ============ SEND MONEY ============
+    function setAmount(amount) {
+        document.getElementById('sendAmount').value = amount;
+        updateSendPreview();
+        document.querySelectorAll('#screen-sendMoney .chip').forEach(c => c.classList.remove('selected'));
+        event.target.classList.add('selected');
+    }
+
+    function updateSendPreview() {
+        const amount = parseFloat(document.getElementById('sendAmount').value) || 0;
+        const preview = document.getElementById('sendPreview');
+        
+        if (amount > 0) {
+            preview.style.display = 'block';
+            document.getElementById('previewAmount').textContent = '৳' + amount.toFixed(2);
+            document.getElementById('previewTotal').textContent = '৳' + amount.toFixed(2);
+        } else {
+            preview.style.display = 'none';
+        }
+    }
+
+    function initiateSendMoney() {
+        const number = document.getElementById('sendNumber').value;
+        const amount = parseFloat(document.getElementById('sendAmount').value);
+        
+        if (number.length < 10) {
+            showToast('❌ Please enter a valid mobile number');
+            return;
+        }
+        if (!amount || amount <= 0) {
+            showToast('❌ Please enter a valid amount');
+            return;
+        }
+        if (amount > balance) {
+            showToast('❌ Insufficient balance!');
+            return;
+        }
+        
+        currentSendingAmount = amount;
+        currentSendingNumber = number;
+        
+        document.getElementById('pinModalInfo').textContent = 'Sending ৳' + amount + ' to +880' + number;
+        openModal('pinModal');
+        
+        setTimeout(() => {
+            const firstPin = document.querySelector('.pin-modal');
+            if (firstPin) firstPin.focus();
+        }, 400);
+        
+        // Clear previous PIN
+        document.querySelectorAll('.pin-modal').forEach(inp => inp.value = '');
+    }
+
+    function confirmTransaction() {
+        let pin = '';
+        document.querySelectorAll('.pin-modal').forEach(inp => pin += inp.value);
+        
+        if (pin.length < 5) {
+            showToast('❌ Please enter complete PIN');
+            return;
+        }
+        
+        if (pin === '12345') {
+            closeModal('pinModal');
+            updateBalance(-currentSendingAmount);
+            document.getElementById('successMsg').textContent = '৳' + currentSendingAmount + ' sent successfully to +880' + currentSendingNumber;
+            
+            // Clear send money form
+            document.getElementById('sendNumber').value = '';
+            document.getElementById('sendAmount').value = '';
+            document.getElementById('sendPreview').style.display = 'none';
+            document.querySelectorAll('#screen-sendMoney .chip').forEach(c => c.classList.remove('selected'));
+            
+            setTimeout(() => openModal('successModal'), 300);
+        } else {
+            showToast('❌ Invalid PIN. Please try again.');
+            document.querySelectorAll('.pin-modal').forEach(inp => inp.value = '');
+            const firstPin = document.querySelector('.pin-modal');
+            if (firstPin) firstPin.focus();
+        }
+    }
+
+    // ============ NOTIFICATIONS ============
+    function markRead(element) {
+        element.classList.remove('unread');
+        updateNotificationBadge();
+    }
+
+    function markAllRead() {
+        document.querySelectorAll('.notification-item').forEach(item => {
+            item.classList.remove('unread');
+        });
+        updateNotificationBadge();
+        showToast('✅ All notifications marked as read');
+    }
+
+    function updateNotificationBadge() {
+        const unread = document.querySelectorAll('.notification-item.unread').length;
+        const badge = document.getElementById('notifBadge');
+        if (badge) {
+            badge.style.display = unread > 0 ? 'block' : 'none';
+        }
+    }
+
+    // ============ MODALS ============
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('show');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('show');
+    }
+
+    function showLogoutConfirm() {
+        openModal('logoutModal');
+    }
+
+    function logout() {
+        closeModal('logoutModal');
+        showToast('👋 Logged out successfully');
+        setTimeout(() => navigateTo('login'), 500);
+    }
+
+    function showTransactionDetail(title, amount, type) {
+        document.getElementById('detailTitle').textContent = title;
+        document.getElementById('detailAmount').textContent = '৳' + amount;
+        document.getElementById('detailType').textContent = type === 'credit' ? 'Money Received' : 'Money Sent';
+        document.getElementById('detailAmount').style.color = type === 'credit' ? '#4CAF50' : '#E2136E';
+        openModal('transactionDetailModal');
+    }
+
+    // Close modals on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('show');
+            }
+        });
+    });
+
+    // ============ TOAST ============
+    function showToast(message) {
+        const existingToast = document.querySelector('.toast');
+        if (existingToast) existingToast.remove();
+        
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.remove();
+            }
+        }, 3000);
+    }
+
+    // ============ CLOCK ============
+    function updateClock() {
+        const now = new Date();
+        const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        document.getElementById('currentTime').textContent = time;
+        const time2 = document.getElementById('currentTime2');
+        if (time2) time2.textContent = time;
+    }
+
+    // ============ INITIALIZATION ============
+    function init() {
+        updateClock();
+        setInterval(updateClock, 30000);
+        updateNotificationBadge();
+        
+        // Show login screen first
+        navigateTo('login');
+        
+        console.log('🚀 UniPay App Initialized!');
+        console.log('📱 All screens available:');
+        console.log('  - Login (Mobile number entry)');
+        console.log('  - OTP Verification (Enter 123456)');
+        console.log('  - PIN Setup (Set 5-digit PIN)');
+        console.log('  - Home (Dashboard with balance)');
+        console.log('  - Send Money (Transfer funds)');
+        console.log('  - Profile (User settings)');
+        console.log('  - Notifications (Alerts)');
+        console.log('  - More Services');
+        console.log('💡 Demo PIN: 12345');
+        console.log('💡 Demo OTP: 123456');
+    }
+
+    // Run on load
+    window.onload = init;
+
+    // Keyboard shortcuts for testing
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+        }
+        if (e.ctrlKey && e.key === '1') navigateTo('home');
+        if (e.ctrlKey && e.key === '2') navigateTo('sendMoney');
+        if (e.ctrlKey && e.key === '3') navigateTo('profile');
+        if (e.ctrlKey && e.key === '4') navigateTo('notifications');
+        if (e.ctrlKey && e.key === '5') navigateTo('more');
+    });
+</script>
+
+</body>
+</html>
